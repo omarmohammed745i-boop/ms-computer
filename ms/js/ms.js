@@ -129,7 +129,7 @@ function updateUserUI() {
             let imageUrl = loggedInUser.image || "/photos/default-avatar.png";
             
             if (imageUrl.startsWith('/uploads/')) {
-                imageUrl = `https://ms-computer-production.up.railway.app${imageUrl}`;
+                imageUrl = `https://ms-computer-production-a3b81140.up.railway.app${imageUrl}`;
             }
             
             userImage.src = imageUrl;
@@ -703,7 +703,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (img) {
                     let imageUrl = loggedInUser.image || '/photos/default-avatar.png';
                     if (imageUrl.startsWith('/uploads/')) {
-                        imageUrl = `https://ms-computer-production.up.railway.app${imageUrl}`;
+                        imageUrl = `https://ms-computer-production-a3b81140.up.railway.app${imageUrl}`;
                     }
                     img.src = imageUrl;
                 }

@@ -3,12 +3,15 @@
 // =====================================
 
 console.log('🎉 Thank You Page Loaded');
+function getUserId() {
+    return localStorage.getItem('userId') || 'guest';
+}
 
 // =====================================
 // GET LAST ORDER
 // =====================================
 function getLastOrder() {
-    const orders = JSON.parse(localStorage.getItem('orders')) || [];
+    const orders = JSON.parse(localStorage.getItem(`orders_${getUserId()}`)) || [];
     return orders[orders.length - 1] || null;
 }
 
@@ -78,7 +81,7 @@ function loadOrderData() {
 // UPDATE CART COUNT
 // =====================================
 function updateCartCount() {
-    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const cart = JSON.parse(localStorage.getItem(`cart_${getUserId()}`)) || [];
     const countEl = document.getElementById('cart-count');
     if (countEl) {
         const total = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
@@ -87,7 +90,7 @@ function updateCartCount() {
 }
 
 function updateWishlistCount() {
-    const wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+    const wishlist = JSON.parse(localStorage.getItem(`wishlist_${getUserId()}`)) || [];
     const wishlistEl = document.getElementById('wishlist-count');
     if (wishlistEl) {
         wishlistEl.textContent = wishlist.length;

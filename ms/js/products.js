@@ -3,6 +3,9 @@
 // =====================================
 
 console.log('🛒 Products Page Loaded');
+function getUserId() {
+    return localStorage.getItem('userId') || 'guest';
+}
 // =====================================
 // GET CURRENT LANGUAGE
 // =====================================
@@ -267,7 +270,7 @@ async function addToCart(productId) {
             return;
         }
 
-        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        let cart = JSON.parse(localStorage.getItem(`cart_${getUserId()}`)) || [];
         const existing = cart.find(item => (item.id || item._id) == productId);
 
         if (existing) {
@@ -283,7 +286,7 @@ async function addToCart(productId) {
             });
         }
 
-        localStorage.setItem('cart', JSON.stringify(cart));
+        localStorage.setItem(`cart_${getUserId()}`, JSON.stringify(cart));
 
         const countEl = document.getElementById('cart-count');
         if (countEl) {
@@ -312,7 +315,7 @@ function showToast(message) {
 }
 
 function updateCartCount() {
-    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const cart = JSON.parse(localStorage.getItem(`cart_${getUserId()}`)) || [];
     const countEl = document.getElementById('cart-count');
     if (countEl) {
         const total = cart.reduce((sum, item) => sum + (item.quantity || 0), 0);
@@ -321,7 +324,7 @@ function updateCartCount() {
 }
 
 function updateWishlistCount() {
-    const wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+    const wishlist = JSON.parse(localStorage.getItem(`wishlist_${getUserId()}`)) || [];
     const wishlistEl = document.getElementById('wishlist-count');
     if (wishlistEl) {
         wishlistEl.textContent = wishlist.length;

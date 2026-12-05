@@ -3,6 +3,9 @@
 // =========================
 
 console.log('🛍️ Product Page Loaded');
+function getUserId() {
+    return localStorage.getItem('userId') || 'guest';
+}
 
 // =========================
 // GET API URL (محلي - بدون Conflict)
@@ -10,7 +13,7 @@ console.log('🛍️ Product Page Loaded');
 function getApiUrl() {
     return window.location.hostname === 'localhost' 
         ? 'http://localhost:5000/api' 
-        : 'https://ms-computer-production.up.railway.app/api';
+        : 'https://ms-computer-production-a3b81140.up.railway.app/api';
 }
 
 // =========================
@@ -385,7 +388,7 @@ if (addCartBtn) {
             showToast("❌ Product not loaded");
             return;
         }
-        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+        let cart = JSON.parse(localStorage.getItem(`cart_${getUserId()}`)) || [];
         const pid = currentProduct.id || currentProduct._id;
         const existing = cart.find(item => (item.id || item._id) == pid);
         if (existing) {
@@ -401,7 +404,7 @@ if (addCartBtn) {
                 quantity: 1
             });
         }
-        localStorage.setItem("cart", JSON.stringify(cart));
+        localStorage.setItem(`cart_${getUserId()}`, JSON.stringify(cart));
         const countEl = document.getElementById('cart-count');
         if (countEl) {
             const total = cart.reduce((sum, item) => sum + (item.quantity || 0), 0);
@@ -421,7 +424,7 @@ if (buyNowBtn) {
             return;
         }
         const pid = currentProduct.id || currentProduct._id;
-        localStorage.setItem("cart", JSON.stringify([{
+        localStorage.setItem(`cart_${getUserId()}`, JSON.stringify([{
             id: pid,
             _id: pid,
             name: currentProduct.name,

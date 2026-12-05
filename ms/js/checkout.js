@@ -8,7 +8,7 @@
 function getApiUrl() {
     return window.location.hostname === 'localhost' 
         ? 'http://localhost:5000/api' 
-        : 'https://ms-computer-production.up.railway.app/api';
+        : 'https://ms-computer-production-a3b81140.up.railway.app/api';
 }
 
 // =====================================
@@ -391,7 +391,8 @@ async function handleCheckout(event) {
         const response = await fetch(`${API_URL}/orders`, {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('token') || ''}`
             },
             body: JSON.stringify(orderData)
         });

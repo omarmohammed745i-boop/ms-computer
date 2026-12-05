@@ -5,6 +5,7 @@ const passport = require("passport");
 const GoogleStrategy = require("passport-google-oauth20").Strategy;
 const upload = require("../middleware/upload");
 const { sendVerificationCode } = require("../utils/sendEmail");
+const { authenticate, requireAdmin } = require("../middleware/auth");
 
 const User = require("../models/user");
 
@@ -111,6 +112,9 @@ router.post("/register", async (req, res) => {
                 message: "Please fill all fields"
             });
         }
+        if (password.length < 6) {
+            return res.status(400).json({ success: false, message: "Password must be at least 6 characters" });
+        }
 
         const existingUser = await User.findOne({ email });
 
@@ -146,7 +150,7 @@ router.post("/register", async (req, res) => {
             await user.save();
         }
 
-        // const emailResult = await sendVerificationCode(email, verificationCode, name);
+        const emailResult = await sendVerificationCode(email, verificationCode, name);
 
         if (!emailResult.success) {
             return res.status(500).json({
@@ -412,8 +416,11 @@ router.get("/google/callback",
 // ============================
 // Upload Avatar
 // ============================
-router.post("/upload-avatar/:id", upload.single("avatar"), async (req, res) => {
+router.post("/upload-avatar/:id", authenticate, upload.single("avatar"), async (req, res) => {
     try {
+        if (req.user.role !== "admin" && req.user._id.toString() !== req.params.id) {
+            return res.status(403).json({ success: false, message: "Forbidden" });
+        }
         if (!req.file) {
             return res.status(400).json({
                 success: false,
@@ -454,8 +461,11 @@ router.post("/upload-avatar/:id", upload.single("avatar"), async (req, res) => {
 // ============================
 // Update Profile
 // ============================
-router.put("/update-profile/:id", async (req, res) => {
+router.put("/update-profile/:id", authenticate, async (req, res) => {
     try {
+        if (req.user.role !== "admin" && req.user._id.toString() !== req.params.id) {
+            return res.status(403).json({ success: false, message: "Forbidden" });
+        }
         const { name, image } = req.body;
 
         if (!name) {
@@ -505,7 +515,7 @@ router.put("/update-profile/:id", async (req, res) => {
 // ============================
 // GET ALL USERS (ADMIN)
 // ============================
-router.get("/users", async (req, res) => {
+router.get("/users", authenticate, requireAdmin, async (req, res) => {
     try {
         const users = await User.find().select("-password -verificationCode");
         res.json(users);
@@ -521,7 +531,7 @@ router.get("/users", async (req, res) => {
 // ============================
 // ✅ UPDATE USER ROLE (ADMIN)
 // ============================
-router.put("/users/:id", async (req, res) => {
+router.put("/users/:id", authenticate, requireAdmin, async (req, res) => {
     try {
         const { role } = req.body;
 
@@ -563,7 +573,7 @@ router.put("/users/:id", async (req, res) => {
 // ============================
 // ✅ DELETE USER (ADMIN)
 // ============================
-router.delete("/users/:id", async (req, res) => {
+router.delete("/users/:id", authenticate, requireAdmin, async (req, res) => {
     try {
         const user = await User.findByIdAndDelete(req.params.id);
 

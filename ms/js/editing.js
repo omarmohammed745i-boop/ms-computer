@@ -19,7 +19,7 @@ async function loadProducts(){
     try{
 
         const response =
-        await fetch("http://localhost:5000/api/products");
+        await fetch("https://ms-computer-production-a3b81140.up.railway.app/api/products");
 
         products =
         await response.json();

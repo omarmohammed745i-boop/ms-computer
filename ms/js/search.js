@@ -3,6 +3,9 @@
 // =====================================
 
 console.log('🔍 Search Page Loaded');
+function getUserId() {
+    return localStorage.getItem('userId') || 'guest';
+}
 
 // =====================================
 // GET API URL (local - no conflict)
@@ -10,7 +13,7 @@ console.log('🔍 Search Page Loaded');
 function getApiUrl() {
     return window.location.hostname === 'localhost' 
         ? 'http://localhost:5000/api' 
-        : 'https://ms-computer-production.up.railway.app/api';
+        : 'https://ms-computer-production-a3b81140.up.railway.app/api';
 }
 
 // =====================================
@@ -237,7 +240,7 @@ async function addToCart(productId) {
         if (!product) { showToast('❌ Product not found'); return; }
         if (product.stock <= 0) { showToast('❌ Product out of stock'); return; }
 
-        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        let cart = JSON.parse(localStorage.getItem(`cart_${getUserId()}`)) || [];
         const existing = cart.find(item => (item.id || item._id) == productId);
         if (existing) {
             existing.quantity += 1;
@@ -245,7 +248,7 @@ async function addToCart(productId) {
             const image = (product.images && product.images.length > 0) ? product.images[0] : (product.image || '/photos/default-product.png');
             cart.push({ id: product._id || product.id, name: product.name, price: product.price, image: image, quantity: 1 });
         }
-        localStorage.setItem('cart', JSON.stringify(cart));
+        localStorage.setItem(`cart_${getUserId()}`, JSON.stringify(cart));
         const countEl = document.getElementById('cart-count');
         if (countEl) countEl.textContent = cart.reduce((sum, item) => sum + (item.quantity || 0), 0);
         showToast(`✅ ${product.name} added to cart`);
@@ -270,13 +273,13 @@ function showToast(message) {
 
 // =====================================
 function updateCartCount() {
-    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const cart = JSON.parse(localStorage.getItem(`cart_${getUserId()}`)) || [];
     const countEl = document.getElementById('cart-count');
     if (countEl) countEl.textContent = cart.reduce((sum, item) => sum + (item.quantity || 0), 0);
 }
 
 function updateWishlistCount() {
-    const wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+    const wishlist = JSON.parse(localStorage.getItem(`wishlist_${getUserId()}`)) || [];
     const wishlistEl = document.getElementById('wishlist-count');
     if (wishlistEl) wishlistEl.textContent = wishlist.length;
 }

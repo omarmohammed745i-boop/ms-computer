@@ -3,6 +3,8 @@ const mongoose = require("mongoose");
 const cors = require("cors");
 const session = require("express-session");
 const passport = require("passport");
+const path = require("path");
+const fs = require("fs");
 
 const productRoutes = require("./routes/products");
 const authRoutes = require("./routes/auth");
@@ -16,13 +18,18 @@ const PORT = process.env.PORT || 5000;
 // =======================
 // Middlewares
 // =======================
+const configuredOrigins = (process.env.FRONTEND_URLS || process.env.FRONTEND_URL || "https://ms-computer-g5rs4rz8n-omarmohammed745i-boop.vercel.app")
+    .split(",")
+    .map(origin => origin.trim())
+    .filter(Boolean);
+
 app.use(cors({
-    origin: [
-        'https://ms-computer-g5rs4rz8n-omarmohammed745i-boop.vercel.app', // ✅ رابط Vercel بتاعك
-        'http://localhost:3000',
-        'http://localhost:5000',
-        'http://127.0.0.1:5500'
-    ],
+    origin(origin, callback) {
+        if (!origin || configuredOrigins.includes(origin) || process.env.NODE_ENV !== "production") {
+            return callback(null, true);
+        }
+        return callback(new Error("Origin not allowed"));
+    },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'Accept']
@@ -52,7 +59,11 @@ app.use(session({
 app.use(passport.initialize());
 app.use(passport.session());
 
-app.use("/uploads", express.static("uploads"));
+const uploadsDirectory = path.join(__dirname, "uploads");
+if (!fs.existsSync(uploadsDirectory)) {
+    fs.mkdirSync(uploadsDirectory, { recursive: true });
+}
+app.use("/uploads", express.static(uploadsDirectory));
 
 // =======================
 // Upload Image

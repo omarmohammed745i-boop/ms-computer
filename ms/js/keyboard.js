@@ -1,6 +1,9 @@
 function changeImage(image){
     document.getElementById("mainImage").src = image.src;
 }
+function getUserId() {
+    return localStorage.getItem("userId") || "guest";
+}
 function addToCart(){
 
     let product = {
@@ -17,11 +20,11 @@ function addToCart(){
 
     };
 
-    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    let cart = JSON.parse(localStorage.getItem(`cart_${getUserId()}`)) || [];
 
     cart.push(product);
 
-    localStorage.setItem("cart", JSON.stringify(cart));
+    localStorage.setItem(`cart_${getUserId()}`, JSON.stringify(cart));
 
     alert("تمت إضافة المنتج إلى السلة");
 

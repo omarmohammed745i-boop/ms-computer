@@ -5,6 +5,12 @@
 
 
 const API_BASE_URL = 'https://ms-computer-production-a3b81140.up.railway.app/api';
+function authenticatedFetch(url, options = {}) {
+const token = localStorage.getItem("token");
+const headers = new Headers(options.headers || {});
+if (token) headers.set("Authorization", `Bearer ${token}`);
+return fetch(url, { ...options, headers });
+}
 
 
 const productsCount =
@@ -55,8 +61,8 @@ try{
 
 
 const productsRes =
-await fetch(
-`${API}/products`
+await authenticatedFetch(
+`${API_BASE_URL}/products`
 );
 
 
@@ -68,8 +74,8 @@ await productsRes.json();
 
 
 const ordersRes =
-await fetch(
-`${API}/orders`
+await authenticatedFetch(
+`${API_BASE_URL}/orders`
 );
 
 
@@ -81,8 +87,8 @@ await ordersRes.json();
 
 
 const usersRes =
-await fetch(
-`${API}/auth/users`
+await authenticatedFetch(
+`${API_BASE_URL}/auth/users`
 );
 
 

@@ -10,9 +10,9 @@ let products = [];
 async function loadProducts(){
 
     try{
-
         const API_BASE_URL = 'https://ms-computer-production-a3b81140.up.railway.app/api';
-
+        const response = await fetch(`${API_BASE_URL}/products`);
+        if (!response.ok) throw new Error("Failed to load products");
         products = await response.json();
 
         displayProducts();
@@ -91,7 +91,7 @@ async function deleteProduct(id){
 
         const response = await fetch(
 
-            "http://localhost:5000/api/products/" + id,
+            "https://ms-computer-production-a3b81140.up.railway.app/api/products/" + id,
 
             {
 

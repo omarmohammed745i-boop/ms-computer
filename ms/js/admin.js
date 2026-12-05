@@ -80,6 +80,12 @@ function translateCategory(category) {
 // BASE URL (API)
 // =====================================
 const API_BASE_URL = 'https://ms-computer-production-a3b81140.up.railway.app/api';
+function authenticatedFetch(url, options = {}) {
+    const token = localStorage.getItem('token');
+    const headers = new Headers(options.headers || {});
+    if (token) headers.set('Authorization', `Bearer ${token}`);
+    return fetch(url, { ...options, headers });
+}
 // =====================================
 // CHECK ADMIN LOGIN
 // =====================================
@@ -125,7 +131,7 @@ async function loadDashboardStats() {
 
         let orders = [];
         try {
-            const ordersRes = await fetch(`${API_BASE_URL}/orders`);
+            const ordersRes = await authenticatedFetch(`${API_BASE_URL}/orders`);
             if (ordersRes.ok) {
                 orders = await ordersRes.json();
             }
@@ -137,7 +143,7 @@ async function loadDashboardStats() {
 
         let users = [];
         try {
-            const usersRes = await fetch(`${API_BASE_URL}/auth/users`);
+            const usersRes = await authenticatedFetch(`${API_BASE_URL}/auth/users`);
             if (usersRes.ok) {
                 users = await usersRes.json();
             }
@@ -357,7 +363,7 @@ async function addProduct(event) {
             features: features
         };
 
-        const response = await fetch(`${API_BASE_URL}/products`, {
+        const response = await authenticatedFetch(`${API_BASE_URL}/products`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -396,7 +402,7 @@ async function deleteProduct(productId) {
     if (!confirm(t('confirmDeleteProduct'))) return;
 
     try {
-        const response = await fetch(`${API_BASE_URL}/products/${productId}`, {
+        const response = await authenticatedFetch(`${API_BASE_URL}/products/${productId}`, {
             method: 'DELETE'
         });
 
@@ -550,7 +556,7 @@ async function updateProduct(event) {
             productData.image = images[0];
         }
 
-        const response = await fetch(`${API_BASE_URL}/products/${id}`, {
+        const response = await authenticatedFetch(`${API_BASE_URL}/products/${id}`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'
@@ -656,7 +662,7 @@ async function loadOrders() {
 
     let orders = [];
     try {
-        const response = await fetch(`${API_BASE_URL}/orders`);
+        const response = await authenticatedFetch(`${API_BASE_URL}/orders`);
         if (response.ok) {
             orders = await response.json();
             console.log('📦 Orders loaded from API:', orders.length);
@@ -768,7 +774,7 @@ async function updateOrderStatus(orderId, newStatus) {
     if (!orderId) return;
 
     try {
-        const response = await fetch(`${API_BASE_URL}/orders/${orderId}/status`, {
+        const response = await authenticatedFetch(`${API_BASE_URL}/orders/${orderId}/status`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'
@@ -803,7 +809,7 @@ async function deleteOrder(orderId) {
     if (!confirm(t('confirmDeleteOrder'))) return;
 
     try {
-        const response = await fetch(`${API_BASE_URL}/orders/${orderId}`, {
+        const response = await authenticatedFetch(`${API_BASE_URL}/orders/${orderId}`, {
             method: 'DELETE'
         });
 
@@ -828,7 +834,7 @@ async function loadUsers() {
 
     let users = [];
     try {
-        const response = await fetch(`${API_BASE_URL}/auth/users`);
+        const response = await authenticatedFetch(`${API_BASE_URL}/auth/users`);
         if (response.ok) {
             users = await response.json();
             console.log('👥 Users loaded from API:', users.length);
@@ -890,7 +896,7 @@ async function makeAdminByIndex(userId) {
     if (!confirm(t('confirmMakeAdmin'))) return;
 
     try {
-        const response = await fetch(`${API_BASE_URL}/auth/users/${userId}`, {
+        const response = await authenticatedFetch(`${API_BASE_URL}/auth/users/${userId}`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'
@@ -917,7 +923,7 @@ async function removeAdminByIndex(userId) {
     if (!confirm(t('confirmRemoveAdmin'))) return;
 
     try {
-        const response = await fetch(`${API_BASE_URL}/auth/users/${userId}`, {
+        const response = await authenticatedFetch(`${API_BASE_URL}/auth/users/${userId}`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'
@@ -944,7 +950,7 @@ async function deleteUser(userId) {
     if (!confirm(t('confirmDeleteUser'))) return;
 
     try {
-        const response = await fetch(`${API_BASE_URL}/auth/users/${userId}`, {
+        const response = await authenticatedFetch(`${API_BASE_URL}/auth/users/${userId}`, {
             method: 'DELETE'
         });
 
@@ -976,7 +982,7 @@ async function makeAdmin() {
     }
 
     try {
-        const usersRes = await fetch(`${API_BASE_URL}/auth/users`);
+        const usersRes = await authenticatedFetch(`${API_BASE_URL}/auth/users`);
         const users = await usersRes.json();
         const user = users.find(u => u.email === email);
 
@@ -994,7 +1000,7 @@ async function makeAdmin() {
             return;
         }
 
-        const response = await fetch(`${API_BASE_URL}/auth/users/${user._id}`, {
+        const response = await authenticatedFetch(`${API_BASE_URL}/auth/users/${user._id}`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json'

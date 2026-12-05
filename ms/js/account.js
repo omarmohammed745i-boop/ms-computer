@@ -3,6 +3,7 @@
 // =====================================
 
 console.log('👤 Account Page Loaded');
+const API_BASE_URL = 'https://ms-computer-production-a3b81140.up.railway.app/api';
 
 // =====================================
 // GET USER ID
@@ -205,13 +206,26 @@ async function loadUserData() {
         return;
     }
 
-    displayUserData(user);
+    let orders = getOrders();
+    try {
+        const token = localStorage.getItem('token');
+        const response = await fetch(`${API_BASE_URL}/orders/user/${getUserId()}`, {
+            headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        });
+        if (response.ok) {
+            orders = await response.json();
+            saveOrders(orders);
+        }
+    } catch (err) {
+        console.error('❌ Error loading orders:', err);
+    }
+    displayUserData(user, orders);
 }
 
 // =====================================
 // DISPLAY USER DATA
 // =====================================
-function displayUserData(user) {
+function displayUserData(user, serverOrders) {
     if (!user) return;
 
     console.log('👤 Displaying user data:', user);
@@ -231,7 +245,7 @@ function displayUserData(user) {
         
         // ✅ لو الصورة مسار نسبي (uploads)، ضيف الـ API URL
         if (imageUrl.startsWith('/uploads/')) {
-            imageUrl = `https://ms-computer-production.up.railway.app${imageUrl}`;
+            imageUrl = `https://ms-computer-production-a3b81140.up.railway.app${imageUrl}`;
         }
         
         avatarEl.src = imageUrl;
@@ -250,7 +264,7 @@ function displayUserData(user) {
 
     const wishlist = getWishlist();
     const cart = getCart();
-    const orders = getOrders();
+    const orders = serverOrders || getOrders();
 
     const wishlistStat = document.getElementById('wishlist-count-stat');
     const cartStat = document.getElementById('cart-count-stat');
@@ -418,7 +432,7 @@ function toggleOrderDetails(index) {
 // =====================================
 // CANCEL ORDER
 // =====================================
-function cancelOrder(index) {
+async function cancelOrder(index) {
     if (!confirm('Are you sure you want to cancel this order?')) return;
 
     const orders = getOrders();
@@ -429,13 +443,23 @@ function cancelOrder(index) {
         return;
     }
 
-    orders[index].status = 'cancelled';
-    saveOrders(orders);
-
-    showToast('🗑️ Order cancelled successfully');
-    
-    const user = JSON.parse(localStorage.getItem('loggedInUser'));
-    displayUserData(user);
+    try {
+        const token = localStorage.getItem('token');
+        const response = await fetch(`${API_BASE_URL}/orders/${encodeURIComponent(orders[index].id)}/cancel`, {
+            method: 'PUT',
+            headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        });
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.message || 'Failed to cancel order');
+        }
+        orders[index] = data.order;
+        saveOrders(orders);
+        showToast('🗑️ Order cancelled successfully');
+        displayUserData(JSON.parse(localStorage.getItem('loggedInUser')), orders);
+    } catch (err) {
+        showToast('❌ ' + err.message);
+    }
 }
 
 // =====================================
@@ -557,7 +581,7 @@ function removeAddress(index) {
 // =====================================
 // UPDATE PROFILE
 // =====================================
-function updateProfile(event) {
+async function updateProfile(event) {
     event.preventDefault();
 
     const name = document.getElementById('profile-full-name').value.trim();
@@ -577,16 +601,28 @@ function updateProfile(event) {
     const user = JSON.parse(localStorage.getItem('loggedInUser'));
     if (!user) return;
 
-    user.name = name;
-    user.email = email;
-    user.phone = phone;
+    try {
+        const token = localStorage.getItem('token');
+        const response = await fetch(`${API_BASE_URL}/auth/update-profile/${getUserId()}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ name, image: user.image })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || 'Profile update failed');
 
-    localStorage.setItem('loggedInUser', JSON.stringify(user));
-
-    document.getElementById('profile-name').textContent = name;
-    document.getElementById('profile-email').textContent = email;
-
-    showToast('✅ ' + t('profileUpdated'));
+        const updated = data.user;
+        updated.phone = phone;
+        localStorage.setItem('loggedInUser', JSON.stringify(updated));
+        document.getElementById('profile-name').textContent = name;
+        document.getElementById('profile-email').textContent = updated.email;
+        showToast('✅ ' + t('profileUpdated'));
+    } catch (err) {
+        showToast('❌ ' + err.message);
+    }
 }
 
 // =====================================
@@ -624,6 +660,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 const response = await fetch(`${API_BASE_URL}/auth/upload-avatar/${loggedInUser.id}`, {
                     method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    },
                     body: formData
                 });
 
@@ -634,7 +673,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     loggedInUser.image = data.image;
                     localStorage.setItem('loggedInUser', JSON.stringify(loggedInUser));
 
-                    const fullImageUrl = `https://ms-computer-production.up.railway.app${data.image}`;
+                    const fullImageUrl = `https://ms-computer-production-a3b81140.up.railway.app${data.image}`;
                     document.getElementById('profile-avatar').src = fullImageUrl;
 
                     if (spinner) spinner.style.display = 'none';
