@@ -81,13 +81,6 @@ async function loadAllProducts() {
                 return;
             }
         }
-        const localProducts = JSON.parse(localStorage.getItem('products')) || [];
-        if (localProducts.length > 0) {
-            allProducts = localProducts;
-            console.log('📦 Products from localStorage:', allProducts.length);
-            applyFilters();
-            return;
-        }
         allProducts = [];
         applyFilters();
     } catch (err) {

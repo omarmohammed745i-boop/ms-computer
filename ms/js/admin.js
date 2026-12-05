@@ -81,19 +81,33 @@ function translateCategory(category) {
 // =====================================
 const API_BASE_URL = 'https://ms-computer-production-a3b81140.up.railway.app/api';
 function authenticatedFetch(url, options = {}) {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem('adminToken');
     const headers = new Headers(options.headers || {});
     if (token) headers.set('Authorization', `Bearer ${token}`);
     return fetch(url, { ...options, headers });
 }
-// =====================================
-// CHECK ADMIN LOGIN
-// =====================================
-const loggedInUser = JSON.parse(localStorage.getItem('loggedInUser'));
 
-if (!loggedInUser || loggedInUser.role !== 'admin') {
-    window.location.href = 'login.html';
+async function verifyAdminSession() {
+    const token = localStorage.getItem('adminToken');
+    if (!token) {
+        window.location.href = 'admin-login.html';
+        return false;
+    }
+    try {
+        const response = await authenticatedFetch(`${API_BASE_URL}/admin/me`);
+        if (!response.ok) throw new Error('Invalid admin session');
+        const data = await response.json();
+        localStorage.setItem('adminSession', JSON.stringify(data.admin));
+        return true;
+    } catch (err) {
+        localStorage.removeItem('adminToken');
+        localStorage.removeItem('adminSession');
+        window.location.href = 'admin-login.html';
+        return false;
+    }
 }
+
+verifyAdminSession();
 
 // =====================================
 // TAB SWITCHING
@@ -114,7 +128,7 @@ document.querySelectorAll('.admin-nav a[data-tab]').forEach(tab => {
         if (tabId === 'products') loadProducts();
         if (tabId === 'dashboard') loadDashboardStats();
         if (tabId === 'orders') loadOrders();
-        if (tabId === 'users') loadUsers();
+        if (tabId === 'settings') loadAdminAccount();
     });
 });
 
@@ -1031,13 +1045,72 @@ async function makeAdmin() {
 }
 
 // =====================================
+// ADMIN ACCOUNT SETTINGS
+// =====================================
+function loadAdminAccount() {
+    const session = JSON.parse(localStorage.getItem('adminSession') || '{}');
+    const usernameInput = document.getElementById('new-admin-username');
+    if (usernameInput && session.username && !usernameInput.value) {
+        usernameInput.value = session.username;
+    }
+}
+
+async function changeAdminCredentials(event) {
+    event.preventDefault();
+    const currentUsername = document.getElementById('current-admin-username')?.value.trim();
+    const currentPassword = document.getElementById('current-admin-password')?.value;
+    const newUsername = document.getElementById('new-admin-username')?.value.trim();
+    const newPassword = document.getElementById('new-admin-password')?.value;
+    const confirmPassword = document.getElementById('confirm-admin-password')?.value;
+    const message = document.getElementById('admin-credentials-message');
+
+    if (!currentUsername || !currentPassword || !newUsername || !newPassword || !confirmPassword) {
+        if (message) {
+            message.textContent = '⚠️ All credential fields are required';
+            message.style.display = 'block';
+        }
+        return;
+    }
+    if (newPassword !== confirmPassword) {
+        if (message) {
+            message.textContent = '⚠️ New passwords do not match';
+            message.style.display = 'block';
+        }
+        return;
+    }
+
+    try {
+        const response = await authenticatedFetch(`${API_BASE_URL}/admin/credentials`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ currentUsername, currentPassword, newUsername, newPassword, confirmPassword })
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.message || 'Credential update failed');
+
+        if (message) {
+            message.textContent = '✅ ' + data.message;
+            message.style.display = 'block';
+        }
+        localStorage.removeItem('adminToken');
+        localStorage.removeItem('adminSession');
+        setTimeout(() => { window.location.href = 'admin-login.html'; }, 1200);
+    } catch (err) {
+        if (message) {
+            message.textContent = '❌ ' + err.message;
+            message.style.display = 'block';
+        }
+    }
+}
+
+// =====================================
 // LOGOUT ADMIN
 // =====================================
 function logoutAdmin() {
     if (confirm('Are you sure you want to logout?')) {
-        localStorage.removeItem('loggedInUser');
-        localStorage.removeItem('userId');
-        window.location.href = 'login.html';
+        localStorage.removeItem('adminToken');
+        localStorage.removeItem('adminSession');
+        window.location.href = 'admin-login.html';
     }
 }
 

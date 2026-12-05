@@ -185,7 +185,7 @@ async function handleLogin(event) {
             showToast('✅ ' + t('loginSuccess'));
 
             setTimeout(() => {
-                const redirectUrl = user.role === 'admin' ? 'admin.html' : 'ms.html';
+                const redirectUrl = 'ms.html';
                 window.location.href = redirectUrl;
             }, 1500);
 
@@ -293,6 +293,15 @@ document.addEventListener('DOMContentLoaded', function() {
     translateLoginPage();
     checkRememberMe();
     checkUrlErrors();
+    const existingUser = JSON.parse(localStorage.getItem('loggedInUser') || 'null');
+    const token = localStorage.getItem('token');
+    if (existingUser && token) {
+        fetch(getApiUrl() + '/auth/me', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        }).then(response => {
+            if (response.ok) window.location.href = 'ms.html';
+        }).catch(() => {});
+    }
 
     // ✅ ربط الـ form
     const loginForm = document.getElementById('login-form');

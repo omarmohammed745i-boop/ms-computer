@@ -1,11 +1,13 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
 const passport = require("passport");
 const GoogleStrategy = require("passport-google-oauth20").Strategy;
 const upload = require("../middleware/upload");
 const { sendVerificationCode } = require("../utils/sendEmail");
-const { authenticate, requireAdmin } = require("../middleware/auth");
+const { authenticate } = require("../middleware/auth");
+const { authenticateAdmin } = require("../middleware/adminAuth");
 
 const User = require("../models/user");
 
@@ -37,7 +39,7 @@ passport.use(new GoogleStrategy({
             user = new User({
                 name,
                 email,
-                password: "google_" + profile.id,
+                password: await bcrypt.hash("google:" + profile.id + ":" + crypto.randomBytes(32).toString("hex"), 12),
                 image,
                 isVerified: true,
                 role: "user"
@@ -95,6 +97,20 @@ function generateToken(user) {
         }
     );
 }
+
+router.get("/me", authenticate, (req, res) => {
+    res.json({
+        success: true,
+        user: {
+            id: req.user._id.toString(),
+            name: req.user.name,
+            email: req.user.email,
+            phone: req.user.phone || "",
+            image: req.user.image || "/photos/default-avatar.png",
+            role: "user"
+        }
+    });
+});
 
 // ============================
 // Register
@@ -387,7 +403,7 @@ router.get("/google",
 // ============================
 router.get("/google/callback",
     passport.authenticate("google", {
-        failureRedirect: "https://ms-computer-g5rs4rz8n-omarmohammed745i-boop.vercel.app/login.html?error=google_failed",
+        failureRedirect: `${process.env.FRONTEND_URL || "https://ms-computer-g5rs4rz8n-omarmohammed745i-boop.vercel.app"}/login.html?error=google_failed`,
         session: false
     }),
     (req, res) => {
@@ -404,12 +420,12 @@ router.get("/google/callback",
             }));
 
             res.redirect(
-                `https://ms-computer-g5rs4rz8n-omarmohammed745i-boop.vercel.app/google-callback.html?token=${token}&user=${userData}`
+                `${process.env.FRONTEND_URL || "https://ms-computer-g5rs4rz8n-omarmohammed745i-boop.vercel.app"}/google-callback.html?token=${token}&user=${userData}`
             );
 
         } catch (err) {
             console.log(err);
-            res.redirect("https://ms-computer-g5rs4rz8n-omarmohammed745i-boop.vercel.app/login.html?error=server_error");
+            res.redirect(`${process.env.FRONTEND_URL || "https://ms-computer-g5rs4rz8n-omarmohammed745i-boop.vercel.app"}/login.html?error=server_error`);
         }
     }
 );
@@ -515,7 +531,7 @@ router.put("/update-profile/:id", authenticate, async (req, res) => {
 // ============================
 // GET ALL USERS (ADMIN)
 // ============================
-router.get("/users", authenticate, requireAdmin, async (req, res) => {
+router.get("/users", authenticateAdmin, async (req, res) => {
     try {
         const users = await User.find().select("-password -verificationCode");
         res.json(users);
@@ -531,49 +547,17 @@ router.get("/users", authenticate, requireAdmin, async (req, res) => {
 // ============================
 // ✅ UPDATE USER ROLE (ADMIN)
 // ============================
-router.put("/users/:id", authenticate, requireAdmin, async (req, res) => {
-    try {
-        const { role } = req.body;
-
-        if (!role || !["user", "admin"].includes(role)) {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid role"
-            });
-        }
-
-        const user = await User.findByIdAndUpdate(
-            req.params.id,
-            { role },
-            { new: true }
-        ).select("-password -verificationCode");
-
-        if (!user) {
-            return res.status(404).json({
-                success: false,
-                message: "User not found"
-            });
-        }
-
-        res.json({
-            success: true,
-            message: "User role updated successfully",
-            user
-        });
-
-    } catch (err) {
-        console.log(err);
-        res.status(500).json({
-            success: false,
-            message: "Server Error"
-        });
-    }
+router.put("/users/:id", authenticateAdmin, (req, res) => {
+    res.status(410).json({
+        success: false,
+        message: "Admin promotion through customer accounts is disabled"
+    });
 });
 
 // ============================
 // ✅ DELETE USER (ADMIN)
 // ============================
-router.delete("/users/:id", authenticate, requireAdmin, async (req, res) => {
+router.delete("/users/:id", authenticateAdmin, async (req, res) => {
     try {
         const user = await User.findByIdAndDelete(req.params.id);
 

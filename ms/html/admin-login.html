@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrator Login - MS Computer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/ms.css">
+    <link rel="stylesheet" href="/css/login.css">
+</head>
+<body>
+    <section class="login-page">
+        <div class="login-container">
+            <div class="login-logo">
+                <img src="/photos/logo.png" alt="MS Computer">
+                <h1>Administrator Login</h1>
+                <p>Secure access to the MS Computer dashboard</p>
+            </div>
+            <form id="admin-login-form">
+                <div class="form-group">
+                    <label for="admin-login-username">Admin Username</label>
+                    <div class="input-group">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <input type="text" id="admin-login-username" autocomplete="username" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="admin-login-password">Admin Password</label>
+                    <div class="input-group">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="admin-login-password" autocomplete="current-password" required>
+                    </div>
+                </div>
+                <button type="submit" class="login-btn">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i> Login
+                </button>
+            </form>
+            <div id="admin-login-error" class="login-error" style="display:none;">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span id="admin-login-error-message"></span>
+            </div>
+        </div>
+    </section>
+    <script src="/js/admin-login.js"></script>
+</body>
+</html>

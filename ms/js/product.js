@@ -121,15 +121,6 @@ let productImages = [];
 let currentImageIndex = 0;
 
 // =========================
-// FALLBACK PRODUCTS
-// =========================
-const fallbackProducts = [
-    { id: 1, name: 'Gaming Keyboard RGB', price: 1200, oldPrice: 1500, image: '/photos/keyboard.jpg', category: 'Keyboards', stock: 10, sale: true, description: 'High quality gaming keyboard with RGB lighting.' },
-    { id: 2, name: 'Wireless Gaming Mouse', price: 800, oldPrice: 1000, image: '/photos/mouse.jpg', category: 'Mouses', stock: 5, sale: false, description: 'Wireless gaming mouse with high precision sensor.' },
-    { id: 3, name: 'Gaming Headset 7.1', price: 1500, oldPrice: 2000, image: '/photos/headset.jpg', category: 'Headsets', stock: 3, sale: true, description: '7.1 surround sound gaming headset.' },
-];
-
-// =========================
 // CHANGE IMAGE
 // =========================
 function changeImage(index) {
@@ -329,23 +320,6 @@ async function loadProduct() {
             }
         } catch (err) {
             console.log("⚠️ API fetch error:", err.message);
-        }
-
-        // If API failed, try localStorage
-        if (!product) {
-            const storedProducts = JSON.parse(localStorage.getItem('products')) || [];
-            product = storedProducts.find(p => (p.id || p._id) == productId);
-            if (product) {
-                console.log("📦 Product from localStorage:", product);
-            }
-        }
-
-        // If still no product, use fallback
-        if (!product) {
-            product = fallbackProducts.find(p => p.id == productId);
-            if (product) {
-                console.log("📦 Product from fallback:", product);
-            }
         }
 
         if (!product) {

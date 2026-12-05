@@ -55,8 +55,8 @@
                     <a href="#" data-tab="orders">
                         <i class="fa-solid fa-truck"></i> <span data-lang="orders">Orders</span>
                     </a>
-                    <a href="#" data-tab="users">
-                        <i class="fa-solid fa-users"></i> <span data-lang="users">Users</span>
+                    <a href="#" data-tab="settings">
+                        <i class="fa-solid fa-gears"></i> <span>Admin Account Settings</span>
                     </a>
                 </nav>
             </div>
@@ -222,39 +222,35 @@
                     </div>
                 </div>
 
-                <!-- ===== USERS TAB ===== -->
-                <div class="tab-content" id="tab-users">
-                    <h2 data-lang="users">👥 Users</h2>
-
-                    <div class="add-admin-section">
-                        <h3 data-lang="addAdmin">➕ Make User Admin</h3>
-                        <div class="add-admin-form">
-                            <input type="email" id="admin-email-input" placeholder="Enter user email to make admin" data-lang="adminEmailPlaceholder">
-                            <button onclick="makeAdmin()" class="add-admin-btn" data-lang="makeAdmin">
-                                <i class="fa-solid fa-user-shield"></i> Make Admin
-                            </button>
+                <!-- ===== ADMIN ACCOUNT SETTINGS ===== -->
+                <div class="tab-content" id="tab-settings">
+                    <h2>🔐 Admin Account Settings</h2>
+                    <form id="admin-credentials-form" onsubmit="changeAdminCredentials(event)" class="admin-settings-form">
+                        <div class="form-group">
+                            <label for="current-admin-username">Current admin username</label>
+                            <input type="text" id="current-admin-username" autocomplete="username" required>
                         </div>
-                        <div id="admin-message" class="admin-message"></div>
-                    </div>
-
-                    <div class="users-table-container">
-                        <table class="users-table">
-                            <thead>
-                                <tr>
-                                    <th data-lang="image">Image</th>
-                                    <th data-lang="name">Name</th>
-                                    <th data-lang="email">Email</th>
-                                    <th data-lang="role">Role</th>
-                                    <th data-lang="actions">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="users-table-body">
-                                <tr>
-                                    <td colspan="5" style="text-align:center;color:var(--text2);" data-lang="loading">Loading users...</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                        <div class="form-group">
+                            <label for="current-admin-password">Current admin password</label>
+                            <input type="password" id="current-admin-password" autocomplete="current-password" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="new-admin-username">New admin username</label>
+                            <input type="text" id="new-admin-username" autocomplete="username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="new-admin-password">New admin password</label>
+                            <input type="password" id="new-admin-password" autocomplete="new-password" minlength="8" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="confirm-admin-password">Confirm new admin password</label>
+                            <input type="password" id="confirm-admin-password" autocomplete="new-password" minlength="8" required>
+                        </div>
+                        <button type="submit" class="add-product-btn">
+                            <i class="fa-solid fa-key"></i> Update Admin Credentials
+                        </button>
+                        <div id="admin-credentials-message" class="admin-message"></div>
+                    </form>
                 </div>
 
             </div>

@@ -192,12 +192,6 @@ async function loadSearchProducts() {
                 return;
             }
         }
-        const localProducts = JSON.parse(localStorage.getItem('products')) || [];
-        if (localProducts.length > 0) {
-            searchProducts = localProducts;
-            console.log('📦 Using products from localStorage');
-            return;
-        }
         searchProducts = [];
         console.log('⚠️ No products found');
     } catch (err) {
@@ -439,26 +433,6 @@ if (discoverCategories && categoryContainer) {
 }
 
 // =============================================
-// FALLBACK PRODUCTS
-// =============================================
-function getFallbackProducts() {
-    return [
-        { id: 1, name: 'Gaming Keyboard RGB', price: 1200, oldPrice: 1500, image: 'photos/keyboard.jpg', category: 'Keyboards', stock: 10, sale: true },
-        { id: 2, name: 'Wireless Gaming Mouse', price: 800, oldPrice: 1000, image: 'photos/mouse.jpg', category: 'Mouses', stock: 5, sale: false },
-        { id: 3, name: 'Gaming Headset 7.1', price: 1500, oldPrice: 2000, image: 'photos/headset.jpg', category: 'Headsets', stock: 3, sale: true },
-        { id: 4, name: 'Gaming Laptop Pro', price: 25000, oldPrice: 30000, image: 'photos/laptop.jpg', category: 'Laptops', stock: 0, sale: true },
-        { id: 5, name: '4K Gaming Monitor', price: 8000, oldPrice: 10000, image: 'photos/monitor.jpg', category: 'Monitors', stock: 7, sale: true },
-        { id: 6, name: 'RGB Mouse Pad', price: 350, oldPrice: 500, image: 'photos/mousepad.jpg', category: 'Mouse Pads', stock: 15, sale: false },
-        { id: 7, name: 'Mechanical Keyboard', price: 1800, oldPrice: 2200, image: 'photos/mech-keyboard.jpg', category: 'Keyboards', stock: 4, sale: true },
-        { id: 8, name: 'Wireless Headset', price: 2000, oldPrice: 2500, image: 'photos/wireless-headset.jpg', category: 'Headsets', stock: 0, sale: true },
-        { id: 9, name: 'Gaming Mouse', price: 600, oldPrice: 800, image: 'photos/gaming-mouse.jpg', category: 'Mouses', stock: 8, sale: true },
-        { id: 10, name: 'Mechanical Keyboard Pro', price: 2200, oldPrice: 2800, image: 'photos/mech-keyboard-pro.jpg', category: 'Keyboards', stock: 2, sale: true },
-        { id: 11, name: 'Gaming Monitor 144Hz', price: 12000, oldPrice: 15000, image: 'photos/monitor-144hz.jpg', category: 'Monitors', stock: 3, sale: true },
-        { id: 12, name: 'Gaming Desk Mat', price: 450, oldPrice: 600, image: 'photos/desk-mat.jpg', category: 'Accessories', stock: 20, sale: false },
-    ];
-}
-
-// =============================================
 // RENDER FEATURED PRODUCTS
 // =============================================
 function renderFeaturedProducts(products, container) {
@@ -518,13 +492,9 @@ async function loadFeaturedProducts() {
             if (data && data.length > 0) {
                 products = data;
                 console.log('✅ Products loaded from API:', products.length);
-            } else {
-                console.log('⚠️ No products from API, using fallback');
-                products = getFallbackProducts();
             }
         } else {
-            console.log('⚠️ API error, using fallback');
-            products = getFallbackProducts();
+            throw new Error(`Failed to load products: ${response.status}`);
         }
 
         let featuredProducts = [];

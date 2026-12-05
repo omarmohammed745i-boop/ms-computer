@@ -1,7 +1,7 @@
 const express = require("express");
 
 const Product = require("../models/product");
-const { authenticate, requireAdmin } = require("../middleware/auth");
+const { authenticateAdmin } = require("../middleware/adminAuth");
 
 const router = express.Router();
 
@@ -63,7 +63,7 @@ router.get("/:id", async (req, res) => {
 // ============================
 // ADD PRODUCT
 // ============================
-router.post("/", authenticate, requireAdmin, async (req, res) => {
+router.post("/", authenticateAdmin, async (req, res) => {
     try {
         const { name, price } = req.body;
 
@@ -105,7 +105,7 @@ router.post("/", authenticate, requireAdmin, async (req, res) => {
 // ============================
 // UPDATE PRODUCT
 // ============================
-router.put("/:id", authenticate, requireAdmin, async (req, res) => {
+router.put("/:id", authenticateAdmin, async (req, res) => {
     try {
         const oldProduct = await Product.findById(req.params.id);
 
@@ -163,7 +163,7 @@ router.put("/:id", authenticate, requireAdmin, async (req, res) => {
 // ============================
 // UPDATE SPECIFICATIONS ONLY
 // ============================
-router.put("/:id/specifications", authenticate, requireAdmin, async (req, res) => {
+router.put("/:id/specifications", authenticateAdmin, async (req, res) => {
     try {
         const product = await Product.findByIdAndUpdate(
             req.params.id,
@@ -189,7 +189,7 @@ router.put("/:id/specifications", authenticate, requireAdmin, async (req, res) =
 // ============================
 // DELETE PRODUCT
 // ============================
-router.delete("/:id", authenticate, requireAdmin, async (req, res) => {
+router.delete("/:id", authenticateAdmin, async (req, res) => {
     try {
         const product = await Product.findByIdAndDelete(req.params.id);
 

@@ -2,7 +2,8 @@ const express = require("express");
 const Order = require("../models/Order");
 const Product = require("../models/product");
 const mongoose = require("mongoose");
-const { authenticate, requireAdmin } = require("../middleware/auth");
+const { authenticate } = require("../middleware/auth");
+const { authenticateAdmin } = require("../middleware/adminAuth");
 
 const router = express.Router();
 
@@ -128,7 +129,7 @@ router.post("/", async (req, res) => {
 // =======================
 // Get All Orders (Admin)
 // =======================
-router.get("/", authenticate, requireAdmin, async (req, res) => {
+router.get("/", authenticateAdmin, async (req, res) => {
     try {
         const orders = await Order.find().sort({ createdAt: -1 });
         res.json(orders);
@@ -165,7 +166,7 @@ router.get("/user/:id", authenticate, async (req, res) => {
 // =======================
 // Update Order Status
 // =======================
-router.put("/:id/status", authenticate, requireAdmin, async (req, res) => {
+router.put("/:id/status", authenticateAdmin, async (req, res) => {
     try {
         const { status } = req.body;
 
@@ -244,7 +245,7 @@ router.put("/:id/cancel", authenticate, async (req, res) => {
 // =======================
 // Delete Order
 // =======================
-router.delete("/:id", authenticate, requireAdmin, async (req, res) => {
+router.delete("/:id", authenticateAdmin, async (req, res) => {
     try {
         const order = await Order.findOneAndDelete({ id: req.params.id });
 
