@@ -30,10 +30,9 @@ const userSchema = new mongoose.Schema({
         enum: ["user", "admin"],
         default: "user"
     },
-    // ✅ حقول التحقق
     isVerified: {
         type: Boolean,
-        default: false
+        default: true
     },
     verificationCode: {
         type: String,

@@ -171,6 +171,7 @@ if (logoutBtn) {
         e.preventDefault();
         localStorage.removeItem("loggedInUser");
         localStorage.removeItem("userId");
+        localStorage.removeItem("token");
         updateUserUI();
         location.reload();
     };

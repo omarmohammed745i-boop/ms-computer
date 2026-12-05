@@ -5,7 +5,6 @@ const crypto = require("crypto");
 const passport = require("passport");
 const GoogleStrategy = require("passport-google-oauth20").Strategy;
 const upload = require("../middleware/upload");
-const { sendVerificationCode } = require("../utils/sendEmail");
 const { authenticate } = require("../middleware/auth");
 const { authenticateAdmin } = require("../middleware/adminAuth");
 
@@ -19,7 +18,7 @@ const router = express.Router();
 passport.use(new GoogleStrategy({
     clientID: process.env.GOOGLE_CLIENT_ID,
     clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    callbackURL: process.env.GOOGLE_CALLBACK_URL || "https://ms-computer-production-a3b81140.up.railway.app/api/auth/google/callback",
+    callbackURL: "https://ms-computer-production-a3b81140.up.railway.app/api/auth/google/callback",
     proxy: true  // ✅ السطر المهم
 },async (accessToken, refreshToken, profile, done) => {
     try {
@@ -41,7 +40,6 @@ passport.use(new GoogleStrategy({
                 email,
                 password: await bcrypt.hash("google:" + profile.id + ":" + crypto.randomBytes(32).toString("hex"), 12),
                 image,
-                isVerified: true,
                 role: "user"
             });
             await user.save();
@@ -74,13 +72,6 @@ passport.deserializeUser(async (id, done) => {
         done(err, null);
     }
 });
-
-// ============================
-// Helper: Generate 6-digit code
-// ============================
-function generateCode() {
-    return Math.floor(100000 + Math.random() * 900000).toString();
-}
 
 // ============================
 // Generate Token
@@ -128,123 +119,38 @@ router.post("/register", async (req, res) => {
                 message: "Please fill all fields"
             });
         }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a valid email address"
+            });
+        }
         if (password.length < 6) {
             return res.status(400).json({ success: false, message: "Password must be at least 6 characters" });
         }
 
         const existingUser = await User.findOne({ email });
 
-        if (existingUser && existingUser.isVerified) {
-            return res.status(400).json({
+        if (existingUser) {
+            return res.status(409).json({
                 success: false,
                 message: "Email already exists"
             });
         }
 
         const hashedPassword = await bcrypt.hash(password, 10);
-        const verificationCode = generateCode();
-        const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
-
-        let user;
-        if (existingUser) {
-            existingUser.name = name;
-            existingUser.password = hashedPassword;
-            existingUser.phone = phone;
-            existingUser.verificationCode = verificationCode;
-            existingUser.verificationCodeExpires = expiresAt;
-            user = await existingUser.save();
-        } else {
-            user = new User({
-                name,
-                email,
-                password: hashedPassword,
-                phone,
-                isVerified: false,
-                verificationCode,
-                verificationCodeExpires: expiresAt
-            });
-            await user.save();
-        }
-
-        const emailResult = await sendVerificationCode(email, verificationCode, name);
-
-        if (!emailResult.success) {
-            return res.status(500).json({
-                success: false,
-                message: "Failed to send verification code. Please try again."
-            });
-        }
+        const user = new User({
+            name,
+            email,
+            password: hashedPassword,
+            phone,
+            role: "user"
+        });
+        await user.save();
+        const token = generateToken(user);
 
         res.status(201).json({
             success: true,
-            message: "Verification code sent to your email",
-            email: email
-        });
-
-    } catch (err) {
-        console.log(err);
-        res.status(500).json({
-            success: false,
-            message: "Server Error"
-        });
-    }
-});
-
-// ============================
-// Verify Email
-// ============================
-router.post("/verify-email", async (req, res) => {
-    try {
-        const email = req.body.email?.trim().toLowerCase();
-        const code = req.body.code?.trim();
-
-        if (!email || !code) {
-            return res.status(400).json({
-                success: false,
-                message: "Email and code are required"
-            });
-        }
-
-        const user = await User.findOne({ email });
-
-        if (!user) {
-            return res.status(404).json({
-                success: false,
-                message: "User not found"
-            });
-        }
-
-        if (user.isVerified) {
-            return res.status(400).json({
-                success: false,
-                message: "Email already verified"
-            });
-        }
-
-        if (user.verificationCode !== code) {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid verification code"
-            });
-        }
-
-        if (new Date() > user.verificationCodeExpires) {
-            return res.status(400).json({
-                success: false,
-                message: "Verification code expired"
-            });
-        }
-
-        user.isVerified = true;
-        user.verificationCode = null;
-        user.verificationCodeExpires = null;
-        await user.save();
-
-        const token = generateToken(user);
-
-        res.json({
-            success: true,
-            message: "Account verified successfully",
             token,
             user: {
                 id: user._id.toString(),
@@ -256,67 +162,13 @@ router.post("/verify-email", async (req, res) => {
         });
 
     } catch (err) {
-        console.log(err);
-        res.status(500).json({
-            success: false,
-            message: "Server Error"
-        });
-    }
-});
-
-// ============================
-// Resend Code
-// ============================
-router.post("/resend-code", async (req, res) => {
-    try {
-        const email = req.body.email?.trim().toLowerCase();
-
-        if (!email) {
-            return res.status(400).json({
+        if (err && err.code === 11000) {
+            return res.status(409).json({
                 success: false,
-                message: "Email is required"
+                message: "Email already exists"
             });
         }
-
-        const user = await User.findOne({ email });
-
-        if (!user) {
-            return res.status(404).json({
-                success: false,
-                message: "User not found"
-            });
-        }
-
-        if (user.isVerified) {
-            return res.status(400).json({
-                success: false,
-                message: "Email already verified"
-            });
-        }
-
-        const verificationCode = generateCode();
-        const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
-
-        user.verificationCode = verificationCode;
-        user.verificationCodeExpires = expiresAt;
-        await user.save();
-
-        const emailResult = await sendVerificationCode(email, verificationCode, user.name);
-
-        if (!emailResult.success) {
-            return res.status(500).json({
-                success: false,
-                message: "Failed to send verification code"
-            });
-        }
-
-        res.json({
-            success: true,
-            message: "Verification code resent"
-        });
-
-    } catch (err) {
-        console.log(err);
+        console.error("Registration failed:", err);
         res.status(500).json({
             success: false,
             message: "Server Error"
@@ -354,15 +206,6 @@ router.post("/login", async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: "Invalid Email or Password"
-            });
-        }
-
-        if (!user.isVerified) {
-            return res.status(400).json({
-                success: false,
-                message: "Please verify your email first",
-                needsVerification: true,
-                email: email
             });
         }
 
@@ -533,7 +376,7 @@ router.put("/update-profile/:id", authenticate, async (req, res) => {
 // ============================
 router.get("/users", authenticateAdmin, async (req, res) => {
     try {
-        const users = await User.find().select("-password -verificationCode");
+        const users = await User.find().select("-password -isVerified -verificationCode -verificationCodeExpires");
         res.json(users);
     } catch (err) {
         console.log(err);

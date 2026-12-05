@@ -710,6 +710,7 @@ if (accountLogoutBtn) {
         if (confirm('Are you sure you want to logout?')) {
             localStorage.removeItem('loggedInUser');
             localStorage.removeItem('userId');
+            localStorage.removeItem('token');
             window.location.href = 'login.html';
         }
     });

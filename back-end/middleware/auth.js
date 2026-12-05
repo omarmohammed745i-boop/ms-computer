@@ -13,7 +13,7 @@ async function authenticate(req, res, next) {
         }
 
         const decoded = jwt.verify(token, process.env.JWT_SECRET || "MSCOMPUTER_SECRET");
-        const user = await User.findById(decoded.id).select("-password -verificationCode");
+        const user = await User.findById(decoded.id).select("-password -isVerified -verificationCode -verificationCodeExpires");
         if (!user) {
             return res.status(401).json({ success: false, message: "User not found" });
         }
