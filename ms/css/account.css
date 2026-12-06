@@ -488,6 +488,30 @@ body.light-mode input:-webkit-autofill:active {
         height: 100px;
     }
 }
+
+@media (max-width: 768px) {
+    .account-grid,
+    .account-content,
+    .account-sidebar {
+        width: 100%;
+        min-width: 0;
+    }
+    .account-grid {
+        padding: 0 12px;
+    }
+    .account-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .account-nav a {
+        min-width: 0;
+    }
+    .order-item-preview,
+    .address-item {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+}
 /* =====================================
    INPUT WITH STATUS
    ===================================== */

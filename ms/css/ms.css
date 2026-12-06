@@ -1178,6 +1178,76 @@ footer {
     }
 }
 
+/* ===== RTL & LANGUAGE-SAFE LAYOUT ===== */
+body.rtl {
+    direction: rtl;
+    text-align: right;
+}
+
+body.rtl .navbar,
+body.rtl .right-side,
+body.rtl .nav-links,
+body.rtl .footer-container,
+body.rtl .account-nav,
+body.rtl .stats-grid,
+body.rtl .order-card-header,
+body.rtl .detail-row,
+body.rtl .item-row {
+    direction: rtl;
+}
+
+body.rtl .language-dropdown {
+    right: auto;
+    left: 0;
+}
+
+body.rtl .dropdown {
+    right: auto;
+    left: 0;
+}
+
+body.rtl .whatsapp-float {
+    left: auto;
+    right: 24px;
+}
+
+body.rtl .back-to-top {
+    right: auto;
+    left: 24px;
+}
+
+body.rtl .account-nav a,
+body.rtl .stat-card,
+body.rtl .order-item-preview,
+body.rtl .address-item {
+    text-align: right;
+}
+
+body.rtl .account-nav i,
+body.rtl .stat-card i,
+body.rtl .footer-box,
+body.rtl .social-links {
+    direction: rtl;
+}
+
+body.rtl .profile-image-overlay,
+body.rtl .loading-spinner,
+body.rtl .order-progress,
+body.rtl .order-actions-btns {
+    direction: ltr;
+}
+
+@media (max-width: 768px) {
+    body.rtl .whatsapp-float {
+        right: 16px;
+        left: auto;
+    }
+    body.rtl .back-to-top {
+        left: 16px;
+        right: auto;
+    }
+}
+
 /* =====================================
    HIDDEN UTILITY
    ===================================== */

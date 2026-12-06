@@ -4138,6 +4138,11 @@ const dictionary = {
     }
 };
 
+// Fill missing keys in every language from English.
+Object.keys(dictionary).forEach(function (lang) {
+    dictionary[lang] = Object.assign({}, dictionary.en, dictionary[lang]);
+});
+
 // =====================================
 // GET CURRENT LANGUAGE
 // =====================================

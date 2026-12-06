@@ -9,7 +9,11 @@ const API_BASE_URL = 'https://ms-computer-production-a3b81140.up.railway.app/api
 // GET USER ID
 // =====================================
 function getUserId() {
-    return localStorage.getItem('userId') || 'guest';
+    const storedUserId = localStorage.getItem('userId');
+    if (storedUserId) return storedUserId;
+
+    const user = JSON.parse(localStorage.getItem('loggedInUser') || 'null');
+    return user?.id || user?._id || 'guest';
 }
 
 // =====================================
@@ -209,9 +213,15 @@ async function loadUserData() {
     let orders = getOrders();
     try {
         const token = localStorage.getItem('token');
+        const userId = getUserId();
+        if (userId === 'guest') throw new Error('Missing user id');
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
         const response = await fetch(`${API_BASE_URL}/orders/user/${getUserId()}`, {
-            headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+            headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+            signal: controller.signal
         });
+        clearTimeout(timeout);
         if (response.ok) {
             orders = await response.json();
             saveOrders(orders);
@@ -658,7 +668,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const formData = new FormData();
                 formData.append('avatar', file);
 
-                const response = await fetch(`${API_BASE_URL}/auth/upload-avatar/${loggedInUser.id}`, {
+                const response = await fetch(`${API_BASE_URL}/auth/upload-avatar/${getUserId()}`, {
                     method: 'POST',
                     headers: {
                         'Authorization': `Bearer ${localStorage.getItem('token')}`
